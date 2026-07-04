@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: devanswers-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - devanswers-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: devanswers-backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGODB_URI: mongodb://admin:password@mongodb:27017/devanswers?authSource=admin
+      # Add other environment variables here
+      # GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+    depends_on:
+      - mongodb
+    networks:
+      - devanswers-network
+    volumes:
+      - ./src:/app/src
+
+volumes:
+  mongodb_data:
+
+networks:
+  devanswers-network:
+    driver: bridge
